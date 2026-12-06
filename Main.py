@@ -1,10 +1,11 @@
-#!/usr/bin/python
-# -*- coding: utf-8 -*-
+#!/usr/bin/env python3
+"""Start the Scrabble board window."""
 
 import sys
-from PyQt4 import QtGui
-from GUI import Main
 
+from PyQt6 import QtWidgets
+
+from GUI import Main
 
 # ----------------------------#
 # Main scrabble loop          #
@@ -12,11 +13,11 @@ from GUI import Main
 
 
 def main():
-    app = QtGui.QApplication(sys.argv)
+    app = QtWidgets.QApplication(sys.argv)
     main = Main()
     main.show()
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":

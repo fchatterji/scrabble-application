@@ -1,43 +1,53 @@
-#!/usr/bin/python
-# -*- coding: utf-8 -*-
+"""PyQt6 main window that draws the board as a grid of buttons."""
+
+from pathlib import Path
+
+from PyQt6 import QtGui, QtWidgets
+from PyQt6.QtPrintSupport import QPrintDialog, QPrintPreviewDialog
+
+from functions import BOARD
 
 # ----------------------------#
 # GUI interface               #
 # ----------------------------#
 
-import sys
-from PyQt4 import QtGui
-from functions import BOARD, POINTS, on_click
+ICONS = Path(__file__).resolve().parent / "icons"
 
 
-class Main(QtGui.QMainWindow):
+def icon(name):
+    """Load an icon from the icons folder next to this file."""
+    return QtGui.QIcon(str(ICONS / name))
+
+
+class Main(QtWidgets.QMainWindow):
     def __init__(self):
-        super(Main, self).__init__()
+        super().__init__()
         self.filename = ""
+        self.windows = []
         self.initUI()
 
     def initToolbar(self):
-        self.newAction = QtGui.QAction(QtGui.QIcon("icons/new.png"), "New", self)
+        self.newAction = QtGui.QAction(icon("new.png"), "New", self)
         self.newAction.setStatusTip("Create a new document from scratch.")
         self.newAction.setShortcut("Ctrl+N")
         self.newAction.triggered.connect(self.new)
 
-        self.openAction = QtGui.QAction(QtGui.QIcon("icons/open.png"), "Open file", self)
+        self.openAction = QtGui.QAction(icon("open.png"), "Open file", self)
         self.openAction.setStatusTip("Open existing document")
         self.openAction.setShortcut("Ctrl+O")
         self.openAction.triggered.connect(self.open)
 
-        self.saveAction = QtGui.QAction(QtGui.QIcon("icons/save.png"), "Save", self)
+        self.saveAction = QtGui.QAction(icon("save.png"), "Save", self)
         self.saveAction.setStatusTip("Save document")
         self.saveAction.setShortcut("Ctrl+S")
         self.saveAction.triggered.connect(self.save)
 
-        self.printAction = QtGui.QAction(QtGui.QIcon("icons/print.png"), "Print document", self)
+        self.printAction = QtGui.QAction(icon("print.png"), "Print document", self)
         self.printAction.setStatusTip("Print document")
         self.printAction.setShortcut("Ctrl+P")
         self.printAction.triggered.connect(self._print)
 
-        self.previewAction = QtGui.QAction(QtGui.QIcon("icons/preview.png"), "Page view", self)
+        self.previewAction = QtGui.QAction(icon("preview.png"), "Page view", self)
         self.previewAction.setStatusTip("Preview page before printing")
         self.previewAction.setShortcut("Ctrl+Shift+P")
         self.previewAction.triggered.connect(self.preview)
@@ -56,8 +66,8 @@ class Main(QtGui.QMainWindow):
     def initMenubar(self):
         menubar = self.menuBar()
         file = menubar.addMenu("File")
-        edit = menubar.addMenu("Edit")
-        view = menubar.addMenu("View")
+        menubar.addMenu("Edit")
+        menubar.addMenu("View")
 
         file.addAction(self.newAction)
         file.addAction(self.openAction)
@@ -69,10 +79,10 @@ class Main(QtGui.QMainWindow):
         self.statusbar = self.statusBar()
 
     def initLayout(self):
-        self.centralWidget = QtGui.QWidget()
+        self.centralWidget = QtWidgets.QWidget()
         self.setCentralWidget(self.centralWidget)
 
-        self.gridLayout = QtGui.QGridLayout()
+        self.gridLayout = QtWidgets.QGridLayout()
         self.gridLayout.setSpacing(0)
 
         self.centralWidget.setLayout(self.gridLayout)
@@ -97,32 +107,36 @@ class Main(QtGui.QMainWindow):
         board = [(name, (i, j)) for j, line in enumerate(BOARD) for i, name in enumerate(line)]
 
         for name, position in board:
-            self.button = QtGui.QPushButton(name)
-            self.button.clicked.connect(on_click(position))
+            self.button = QtWidgets.QPushButton(name)
+            self.button.clicked.connect(self.on_click(position))
 
-            if name is "3":
+            if name == "3":
                 self.button.setStyleSheet("background-color: red;")
 
-            elif name is "2":
+            elif name == "2":
                 self.button.setStyleSheet("background-color: orange;")
 
-            elif name is ";":
+            elif name == ";":
                 self.button.setStyleSheet("background-color: darkblue;")
 
-            elif name is ":":
+            elif name == ":":
                 self.button.setStyleSheet("background-color: blue;")
 
-            elif name is "*":
+            elif name == "*":
                 self.button.setStyleSheet("background-color: yellow;")
 
-            elif name is "|":
+            elif name == "|":
                 self.button.setStyleSheet("background-color: brown;")
 
             self.gridLayout.addWidget(self.button, *position)
 
+    def on_click(self, position):
+        """Return a click handler that shows the clicked square's (column, row)."""
+        return lambda: self.statusBar().showMessage(f"Square {position}")
+
     def initUI(self):
         self.setWindowTitle("Scrabble")
-        self.setWindowIcon(QtGui.QIcon("icons/icon.png"))
+        self.setWindowIcon(icon("icon.png"))
 
         self.initLayout()
         self.initToolbar()
@@ -130,49 +144,54 @@ class Main(QtGui.QMainWindow):
         self.initStatusbar()
 
     def new(self):
-
+        # Keep a reference so the new window is not garbage-collected at once
         spawn = Main()
+        self.windows.append(spawn)
         spawn.show()
 
     def open(self):
+        # Get filename and show only .scrabble files; Save then writes back to it
+        filename, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open File", ".", "(*.scrabble)")
 
-        # Get filename and show only .scrabble files
-        self.filename = QtGui.QFileDialog.getOpenFileName(self, "Open File", ".", "(*.scrabble)")
-
-        if self.filename:
-            with open(self.filename, "rt") as file:
-                pass
+        if filename:
+            self.filename = filename
 
     def save(self):
-
         # Only open dialog if there is no filename yet
         if not self.filename:
-            self.filename = QtGui.QFileDialog.getSaveFileName(self, "Save File")
+            self.filename, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Save File")
+
+        # Dialog cancelled
+        if not self.filename:
+            return
 
         # Append extension if not there yet
-        if not self.filename.endsWith(".scrabble"):
+        if not self.filename.endswith(".scrabble"):
             self.filename += ".scrabble"
 
-        # We just store the contents of the text file along with the
-        # format in html, which Qt does in a very nice way for us
-        with open(self.filename, "wt") as file:
-            for line in BOARD:
-                file.write("{}\n".format(line))
+        # Store the board one row per line, as the repr of the row list
+        try:
+            with open(self.filename, "w", encoding="utf-8") as file:
+                for line in BOARD:
+                    file.write(f"{line}\n")
+        except OSError as error:
+            QtWidgets.QMessageBox.warning(self, "Save failed", str(error))
 
     def preview(self):
-
-        # Open preview dialog
-        preview = QtGui.QPrintPreviewDialog()
-
-        # If a print is requested, open print dialog
-        preview.paintRequested.connect(lambda p: self.text.print_(p))
-
-        preview.exec_()
+        # Open preview dialog and draw the board onto each page
+        preview = QPrintPreviewDialog()
+        preview.paintRequested.connect(self.render_board)
+        preview.exec()
 
     def _print(self):
-
         # Open printing dialog
-        dialog = QtGui.QPrintDialog()
+        dialog = QPrintDialog()
 
-        if dialog.exec_() == QtGui.QDialog.Accepted:
-            self.text.document().print_(dialog.printer())
+        if dialog.exec() == QtWidgets.QDialog.DialogCode.Accepted:
+            self.render_board(dialog.printer())
+
+    def render_board(self, printer):
+        """Paint the board widget onto a printer (or print preview) page."""
+        painter = QtGui.QPainter(printer)
+        self.centralWidget.render(painter)
+        painter.end()

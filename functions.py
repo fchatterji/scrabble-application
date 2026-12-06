@@ -1,6 +1,8 @@
-#!/usr/bin/python
-# -*- coding: utf-8 -*-
+"""Scrabble move finder: board layout, word list, play generation and scoring."""
 
+from pathlib import Path
+
+WORDLIST_PATH = Path(__file__).resolve().parent / "words-english.txt"
 
 # ----------------------------#
 # Scrabble game functions     #
@@ -50,7 +52,7 @@ def bonus_template(quadrant):
       (list of strings) quadrant mirrored two times so as to get the whole board.
       List of string, each string represents a line
     """
-    return mirror(map(mirror, quadrant.split()))
+    return mirror([mirror(line) for line in quadrant.split()])
 
 
 def mirror(sequence):
@@ -123,7 +125,7 @@ def transpose(matrix):
     """
     Transpose e.g. [[1,2,3], [4,5,6]] to [[1, 4], [2, 5], [3, 6]]
     """
-    return map(list, zip(*matrix))
+    return [list(column) for column in zip(*matrix, strict=False)]
 
 
 def readwordlist(filename):
@@ -133,12 +135,13 @@ def readwordlist(filename):
     Args:
       filename of file containing all the words (one word per line)
     """
-    wordset = set(file(filename).read().upper().split())
+    with open(filename, encoding="utf-8") as wordfile:
+        wordset = set(wordfile.read().upper().split())
     prefixset = set(p for word in wordset for p in prefixes(word))
     return wordset, prefixset
 
 
-WORDS, PREFIXES = readwordlist("words-english.txt")
+WORDS, PREFIXES = readwordlist(WORDLIST_PATH)
 
 
 LETTERS = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
@@ -332,7 +335,7 @@ def calculate_score(board, pos, direction, word):
         word_mult *= 1 if is_letter(sq) else 3 if b == TW else 2 if b in (DW, "*") else 1
         letter_mult = 1 if is_letter(sq) else 3 if b == TL else 2 if b == DL else 1
         total += POINTS[L] * letter_mult
-        if isinstance(sq, set) and sq is not ANY and direction is not DOWN:
+        if isinstance(sq, set) and sq is not ANY and direction != DOWN:
             crosstotal += cross_word_score(board, L, (i, j), other_direction)
     return crosstotal + word_mult * total
 
@@ -390,16 +393,17 @@ def best_play(hand, board):
 
 
 def a_board():
-    return map(
-        list,
-        [
-            "|||||||||||||||||",
-            "|J............I.|",
-            "|A.....BE.C...D.|",
-            "|GUY....F.H...L.|",
-            "|||||||||||||||||",
-        ],
-    )
+    """
+    Return a small sample board (a list of rows, each a list of squares).
+    """
+    rows = [
+        "|||||||||||||||||",
+        "|J............I.|",
+        "|A.....BE.C...D.|",
+        "|GUY....F.H...L.|",
+        "|||||||||||||||||",
+    ]
+    return [list(row) for row in rows]
 
 
 BOARD = a_board()
