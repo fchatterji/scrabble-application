@@ -128,7 +128,9 @@ class Main(QtWidgets.QMainWindow):
             elif name == "|":
                 self.button.setStyleSheet("background-color: brown;")
 
-            self.gridLayout.addWidget(self.button, *position)
+            # QGridLayout takes (row, column); position is (column, row)
+            column, row = position
+            self.gridLayout.addWidget(self.button, row, column)
 
     def on_click(self, position):
         """Return a click handler that shows the clicked square's (column, row)."""
