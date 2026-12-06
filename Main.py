@@ -7,8 +7,9 @@ from GUI import Main
 
 
 # ----------------------------#
-# Main scrabble loop          # 
+# Main scrabble loop          #
 # ----------------------------#
+
 
 def main():
     app = QtGui.QApplication(sys.argv)
@@ -17,6 +18,6 @@ def main():
 
     sys.exit(app.exec_())
 
+
 if __name__ == "__main__":
     main()
-    
