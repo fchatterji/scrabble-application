@@ -348,9 +348,9 @@ def cross_word_score(board, L, pos, direction):
     (j2, word) = find_cross_word(board, i, j)
     word = word.replace(".", L)
 
-    other_direction = DOWN if direction == ACROSS else ACROSS
-
-    return calculate_score(board, (i, j2), other_direction, word)
+    # direction is already the cross direction (DOWN); flipping it again made
+    # calculate_score and cross_word_score call each other forever.
+    return calculate_score(board, (i, j2), direction, word)
 
 
 ACROSS, DOWN = (1, 0), (0, 1)  # Directions that words can go
