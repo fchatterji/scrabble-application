@@ -73,9 +73,6 @@ target/
 # IPython Notebook
 .ipynb_checkpoints
 
-# pyenv
-.python-version
-
 # celery beat schedule file
 celerybeat-schedule
 
@@ -83,6 +80,7 @@ celerybeat-schedule
 .env
 
 # virtualenv
+.venv/
 venv/
 ENV/
 
@@ -135,3 +133,8 @@ ENV/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Tool caches #
+###############
+.pytest_cache/
+.ruff_cache/
