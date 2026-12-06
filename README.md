@@ -39,7 +39,7 @@ uv run pytest            # tests
 uv run ruff check .      # lint
 uv run ruff format .     # format
 ```
-Tests cover word validation and prefixes, the bonus boards, anchors and cross-words, scoring (bonus squares, letters already on the board, cross-word points), play generation and `best_play`, and the window (board drawn row by row, icons, click handler, save format, New). The GUI tests run Qt offscreen. CI (`.github/workflows/ci.yml`) runs lint and tests on push and PR to `master`.
+Tests cover word validation and prefixes, the bonus boards, anchors and cross-words, scoring (bonus squares, letters already on the board, cross-word points), play generation and `best_play`, and the window (board drawn row by row, icons, click handler, save format, New). The GUI tests run Qt offscreen. CI (`.github/workflows/ci.yml`) runs lint and tests on push and PR to `main`.
 
 There is no tile bag or hand dealing in the code (hands are passed in as strings), so nothing is random.
 
@@ -55,4 +55,4 @@ There is no tile bag or hand dealing in the code (hands are passed in as strings
   - `testing.py`, an unrelated Python 2 web scraper for a 2011 Chicago Reader page, was removed.
 - Known quirk kept as is: the active bonus layout is `WWF`, whose quadrant is not symmetric about the diagonal at one square (row 4, column 8 is double word; row 8, column 4 is double letter). Vertical plays are scored on the transposed board, so those squares score differently down than across.
 - `best_play` / `all_plays` write anchor sets into the board they are given; pass a fresh board (`a_board()`) for each call.
-- The default branch is `master`.
+- The default branch is `main`.

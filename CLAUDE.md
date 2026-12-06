@@ -25,4 +25,4 @@ Scrabble move finder (Peter Norvig CS212 style) plus a PyQt6 window showing a sa
 - Keep `words-english.txt`, `small subset.txt`, `test.scrabble` and `icons/` byte-for-byte as they are.
 - Don't change scoring or bonus layouts (including the WWF diagonal quirk noted in README) without being asked; tests pin current scores.
 - No randomness exists in the code; if a tile bag is added, take a seedable `random.Random`.
-- Default branch is `master`: commit on it and push. Never force-push.
+- Default branch is `main`: commit on it and push. Never force-push.
